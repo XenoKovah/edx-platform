@@ -5,6 +5,7 @@ from forum import api as forum_api
 from forum.utils import ForumV2RequestError, str_to_bool
 
 from . import models, settings, utils
+from openedx.core.djangoapps.django_comment_common import shadow_mute
 
 
 class User(models.Model):
@@ -115,6 +116,8 @@ class User(models.Model):
             params["course_id"] = str(course_key)
         params = _clean_forum_params(params)
         response = forum_api.get_user_active_threads(**params)
+        # OST2: a shadow-muted learner's post list is empty to their peers.
+        response = shadow_mute.filter_content_collection(response, params.get('course_id'))
         return response.get('collection', []), response.get('page', 1), response.get('num_pages', 1)
 
     def subscribed_threads(self, query_params=None):
@@ -139,6 +142,8 @@ class User(models.Model):
             params["course_id"] = str(course_key)
         params = _clean_forum_params(params)
         response = forum_api.get_user_subscriptions(**params)
+        # OST2: keep shadow-muted threads out of the Following list.
+        response = shadow_mute.filter_content_collection(response, params.get('course_id'))
         return utils.CommentClientPaginatedResult(
             collection=response.get('collection', []),
             page=response.get('page', 1),

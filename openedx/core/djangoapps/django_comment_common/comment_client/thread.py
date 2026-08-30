@@ -7,6 +7,7 @@ from eventtracking import tracker
 from forum import api as forum_api
 
 from . import models, settings, utils
+from openedx.core.djangoapps.django_comment_common import shadow_mute
 
 log = logging.getLogger(__name__)
 
@@ -76,6 +77,10 @@ class Thread(models.Model):
             response = forum_api.search_threads(**params)
         else:
             response = forum_api.get_user_threads(**params)
+
+        # OST2: drop threads by shadow-muted authors before anything
+        # downstream counts or renders them.
+        response = shadow_mute.filter_content_collection(response, query_params['course_id'])
 
         if query_params.get('text'):
             search_query = query_params['text']
@@ -166,6 +171,11 @@ class Thread(models.Model):
             params=request_params,
             course_id=course_id,
         )
+        # OST2: hide shadow-muted responses, and make a shadow-muted
+        # thread itself look missing so a direct link 404s for peers.
+        response = shadow_mute.filter_thread(response, course_id)
+        if response is None:
+            raise utils.CommentClientRequestError('Thread not found.')
         self._update_from_response(response)
 
     def flagAbuse(self, user, voteable, course_id=None):

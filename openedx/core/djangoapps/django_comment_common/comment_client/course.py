@@ -8,6 +8,7 @@ from edx_django_utils.monitoring import function_trace
 from forum import api as forum_api
 from opaque_keys.edx.keys import CourseKey
 
+from openedx.core.djangoapps.django_comment_common import shadow_mute
 
 def get_course_commentable_counts(course_key: CourseKey) -> Dict[str, Dict[str, int]]:  # noqa: UP006
     """
@@ -66,6 +67,8 @@ def get_course_user_stats(course_key: CourseKey, params: Optional[Dict] = None) 
     if params is None:
         params = {}
     course_stats = forum_api.get_user_course_stats(str(course_key), **params)
+    # OST2: shadow-muted learners drop out of the activity leaderboard.
+    course_stats = shadow_mute.filter_user_stats(course_stats, course_key)
     return course_stats
 
 

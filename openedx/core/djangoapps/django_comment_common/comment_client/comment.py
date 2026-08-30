@@ -4,6 +4,7 @@ import logging
 from bs4 import BeautifulSoup
 from forum import api as forum_api
 
+from openedx.core.djangoapps.django_comment_common import shadow_mute
 from openedx.core.djangoapps.django_comment_common.comment_client import models, settings
 
 from .thread import Thread
@@ -119,13 +120,16 @@ class Comment(models.Model):
         """
         if params is None:
             params = {}
-        return forum_api.get_user_comments(
+        response = forum_api.get_user_comments(
             user_id=params.get('user_id'),
             course_id=params.get('course_id'),
             flagged=params.get('flagged', False),
             page=params.get('page', 1),
             per_page=params.get('per_page', 10),
         )
+        # OST2: a shadow-muted learner contributes nothing to their peers'
+        # view of any content listing.
+        return shadow_mute.filter_content_collection(response, params.get('course_id'))
 
 
 

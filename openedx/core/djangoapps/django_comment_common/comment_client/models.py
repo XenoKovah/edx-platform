@@ -6,6 +6,7 @@ import logging
 from forum import api as forum_api
 
 from .utils import CommentClientRequestError, extract, get_course_key
+from openedx.core.djangoapps.django_comment_common import shadow_mute
 
 log = logging.getLogger(__name__)
 
@@ -79,6 +80,11 @@ class Model:
             response = forum_api.get_parent_comment(comment_id=self.attributes["id"], course_id=course_id)
         if response is None:
             raise CommentClientRequestError("Forum v2 API call is missing")
+        if self.type == 'comment':
+            # OST2: hide a shadow-muted comment and its shadow-muted replies.
+            response = shadow_mute.filter_comment(response, course_id)
+            if response is None:
+                raise CommentClientRequestError('Comment not found.')
         self._update_from_response(response)
 
     @property
