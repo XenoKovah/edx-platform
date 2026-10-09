@@ -5,7 +5,7 @@ Instructor API endpoint urls.
 
 from django.urls import path, re_path
 
-from lms.djangoapps.instructor.views import api, api_v2, gradebook_api
+from lms.djangoapps.instructor.views import api, api_v2, completion_time, gradebook_api
 from openedx.core.constants import COURSE_ID_PATTERN
 
 # These endpoints are exposing existing views in a way that can be used by MFEs
@@ -226,6 +226,7 @@ urlpatterns = [
     path('get_issued_certificates/', api.GetIssuedCertificates.as_view(), name='get_issued_certificates'),
     re_path(r'^get_students_features(?P<csv>/csv)?$', api.GetStudentsFeatures.as_view(), name='get_students_features'),
     path('get_grading_config', api.GetGradingConfig.as_view(), name='get_grading_config'),
+    path('completion_time', completion_time.CompletionTimeReport.as_view(), name='completion_time'),
     path('get_students_who_may_enroll', api.GetStudentsWhoMayEnroll.as_view(), name='get_students_who_may_enroll'),
     path('get_enrolled_students_with_inactive_account', api.GetInactiveEnrolledStudents.as_view(),
          name='get_enrolled_students_with_inactive_account'),
