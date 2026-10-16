@@ -2,6 +2,7 @@
 Test utils.py
 """
 import datetime
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import ddt
@@ -15,6 +16,7 @@ from common.djangoapps.student.tests.factories import UserFactory
 from openedx.core.djangoapps.notifications.email import ONE_CLICK_EMAIL_UNSUB_KEY
 from openedx.core.djangoapps.notifications.email.utils import (
     add_additional_attributes_to_notifications,
+    add_headers_to_email_message,
     create_app_notifications_dict,
     create_datetime_string,
     create_email_digest_context,
@@ -120,6 +122,21 @@ class TestUtilFunctions(ModuleStoreTestCase):
         assert url == f'{default_url}/preferences-unsubscribe/ENC/'
         mock_get_value.assert_called_once_with('LEARNING_MICROFRONTEND_URL', default_url)
         mock_encrypt.assert_called_once_with(self.user.username)
+
+    def test_add_headers_to_email_message(self):
+        """
+        Tests the unsubscribe headers follow RFC 8058: the URL in List-Unsubscribe, the fixed value in
+        List-Unsubscribe-Post
+        """
+        url = 'https://example.com/unsubscribe/abc/def/'
+        message = add_headers_to_email_message(SimpleNamespace(headers={}), {'unsubscribe_url': url})
+        assert message.headers == {
+            'List-Unsubscribe': f'<{url}>',
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        }
+
+        message = add_headers_to_email_message(SimpleNamespace(headers={}), {})
+        assert message.headers == {}
 
 
 @ddt.ddt
