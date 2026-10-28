@@ -698,6 +698,7 @@
     margin: 0;
     padding: 0 3px;
     list-style: none;
+    text-align: start;
 }
 
 .xmodule_display.xmodule_VideoBlock .video .subtitles .subtitles-menu li {

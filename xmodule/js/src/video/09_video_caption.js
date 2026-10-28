@@ -12,6 +12,19 @@
         'underscore'
     ], function(Sjson, AsyncProcess, HtmlUtils, Draggabilly, Time, _) {
         /**
+         * @desc Text direction of a language. The right-to-left
+         *     languages are Django's LANGUAGES_BIDI, matched on the base
+         *     language so that e.g. 'ar-dz' is right-to-left too.
+         *
+         * @param {string} lang Language code, e.g. 'en' or 'he'.
+         * @returns {string} 'rtl' or 'ltr'.
+         */
+        var textDirection = function(lang) {
+            var base = String(lang || '').toLowerCase().split(/[-_]/)[0];
+            return _.contains(['ar', 'ckb', 'fa', 'he', 'ug', 'ur'], base) ? 'rtl' : 'ltr';
+        };
+
+        /**
          * @desc VideoCaption module exports a function.
          *
          * @type {function}
@@ -114,12 +127,14 @@
                         [
                             '<div class="subtitles" role="region" id="transcript-{courseId}">',
                             '<h3 id="transcript-label-{courseId}" class="transcript-title sr"></h3>',
-                            '<ol id="transcript-captions-{courseId}" class="subtitles-menu" lang="{courseLang}"></ol>',
+                            '<ol id="transcript-captions-{courseId}" class="subtitles-menu" lang="{courseLang}"',
+                            ' dir="{courseDir}"></ol>',
                             '</div>'
                         ].join('')),
                     {
                         courseId: this.state.id,
-                        courseLang: this.state.lang
+                        courseLang: this.state.lang,
+                        courseDir: textDirection(this.state.lang)
                     }
                 );
 
@@ -757,11 +772,11 @@
                         captionState.el.trigger('language_menu:change', [langCode]);
                         self.fetchCaption();
 
-                        // update the closed-captions lang attribute
-                        self.captionDisplayEl.attr('lang', langCode);
+                        // update the closed-captions lang and dir attributes
+                        self.captionDisplayEl.attr({lang: langCode, dir: textDirection(langCode)});
 
-                        // update the transcript lang attribute
-                        self.subtitlesMenuEl.attr('lang', langCode);
+                        // update the transcript lang and dir attributes
+                        self.subtitlesMenuEl.attr({lang: langCode, dir: textDirection(langCode)});
                         self.closeLanguageMenu(e);
                     }
                 });
@@ -841,11 +856,17 @@
 
                     self.subtitlesEl.find('.transcript-start')
                         .text(gettext('Start of transcript. Skip to the end.'))
-                        .attr('lang', $('html').attr('lang'));
+                        .attr({
+                            lang: $('html').attr('lang'),
+                            dir: textDirection($('html').attr('lang'))
+                        });
 
                     self.subtitlesEl.find('.transcript-end')
                         .text(gettext('End of transcript. Skip to the start.'))
-                        .attr('lang', $('html').attr('lang'));
+                        .attr({
+                            lang: $('html').attr('lang'),
+                            dir: textDirection($('html').attr('lang'))
+                        });
 
                     self.container.find('.menu-container .instructions')
                         .text(gettext('Press the UP arrow key to enter the language menu then use UP and DOWN arrow keys to navigate language options. Press ENTER to change to the selected language.')); // eslint-disable-line max-len
@@ -1208,7 +1229,7 @@
                 this.captionDisplayEl
                     .show()
                     .addClass('is-visible')
-                    .attr('lang', this.state.lang);
+                    .attr({lang: this.state.lang, dir: textDirection(this.state.lang)});
 
                 this.captionControlEl
                     .addClass('is-active')

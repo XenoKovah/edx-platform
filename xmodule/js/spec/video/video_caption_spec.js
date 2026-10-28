@@ -46,10 +46,24 @@
                     $('.video .toggle-captions').trigger('click');
 
                     expect($('.video .subtitles-menu')).toHaveAttrs({
-                        lang: 'en'
+                        lang: 'en',
+                        dir: 'ltr'
                     });
                     expect($('.video .closed-captions')).toHaveAttrs({
-                        lang: 'en'
+                        lang: 'en',
+                        dir: 'ltr'
+                    });
+                });
+
+                it('marks right-to-left closed captions with dir="rtl"', function() {
+                    state = jasmine.initializePlayer();
+                    state.lang = 'he';
+
+                    state.videoCaption.showClosedCaptions();
+
+                    expect($('.video .closed-captions')).toHaveAttrs({
+                        lang: 'he',
+                        dir: 'rtl'
                     });
                 });
 
@@ -321,12 +335,38 @@
                             .toHaveBeenCalledWith('language', 'de');
                         expect($('.langs-list li.is-active').length).toBe(1);
                         expect($('.subtitles .subtitles-menu')).toHaveAttrs({
-                            lang: 'de'
+                            lang: 'de',
+                            dir: 'ltr'
                         });
                         expect($('.closed-captions')).toHaveAttrs({
-                            lang: 'de'
+                            lang: 'de',
+                            dir: 'ltr'
                         });
                         expect($link).toHaveAttr('aria-pressed', 'true');
+                    });
+
+                    it('when clicking on link with a right-to-left language', function() {
+                        var Caption, $link;
+                        state = jasmine.initializePlayer();
+                        Caption = state.videoCaption;
+                        Caption.languageChooserEl.find('.langs-list').remove();
+                        Caption.renderLanguageMenu({en: 'English', ar: 'Arabic'});
+                        $link = $('.langs-list li[data-lang-code="ar"] .control-lang');
+
+                        spyOn(Caption, 'fetchCaption');
+
+                        state.lang = 'en';
+                        $link.trigger('click');
+
+                        expect(state.lang).toBe('ar');
+                        expect($('.subtitles .subtitles-menu')).toHaveAttrs({
+                            lang: 'ar',
+                            dir: 'rtl'
+                        });
+                        expect($('.closed-captions')).toHaveAttrs({
+                            lang: 'ar',
+                            dir: 'rtl'
+                        });
                     });
 
                     it('when clicking on link with current language', function() {
@@ -465,6 +505,17 @@
                         return state.videoCaption.rendered;
                     }).then(function() {
                         expect(state.videoCaption.rendered).toBeTruthy();
+                    }).always(done);
+                });
+
+                it('keeps the skip links in the page direction', function(done) {
+                    state = jasmine.initializePlayer();
+
+                    jasmine.waitUntil(function() {
+                        return state.videoCaption.rendered;
+                    }).then(function() {
+                        expect($('.transcript-start')).toHaveAttr('dir', 'ltr');
+                        expect($('.transcript-end')).toHaveAttr('dir', 'ltr');
                     }).always(done);
                 });
             });
