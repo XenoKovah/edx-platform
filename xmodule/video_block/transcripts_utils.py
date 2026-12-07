@@ -1237,7 +1237,19 @@ def resolve_language_code_to_transcript_code(transcripts, dest_lang):
 
 def get_endonym_or_label(language_code):
     """
-    Given a language code, attempt to look up the endonym, or local name, for that language
+    Given a language code, attempt to look up the endonym, or local name, for that language.
+
+    The first letter is capitalized, as for any name standing alone in a menu. Django's
+    endonyms are written as they are mid-sentence, so without this `es` and `it` read
+    "español" and "italiano" next to "Deutsch" and "Polski". Scripts without case are unchanged.
+    """
+    label = _endonym_or_label(language_code)
+    return label[:1].upper() + label[1:]
+
+
+def _endonym_or_label(language_code):
+    """
+    Look up the endonym, or local name, for a language code, falling back to its English label
     """
 
     lowercase_code = language_code.lower()
@@ -1250,9 +1262,9 @@ def get_endonym_or_label(language_code):
     # get_language_info attempts to look up language info in a hardcoded list in
     # django.conf.translations. It will do automatic "generalizations", i.e. it doesn't
     # have `es-419` so it then tries `es`. That's why we only do this after checking
-    # LANGUAGE_DICT
+    # LANGUAGE_DICT. Its codes are lowercase and dashed, so `zh_HANS` is looked up as `zh-hans`.
     try:
-        lang_info = get_language_info(language_code)
+        lang_info = get_language_info(lowercase_code.replace('_', '-'))
         return lang_info['name_local']
     except KeyError:
         pass

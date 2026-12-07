@@ -1057,24 +1057,39 @@ class TestGetEndonymOrLabel(unittest.TestCase):
             yield mock_get
 
     def test_language_in_languages(self):
-        """ If language is found in LANGUAGE_DICT that value should be returned """
+        """ If language is found in LANGUAGE_DICT that value should be returned, capitalized """
         with override_settings(LANGUAGE_DICT=self.TEST_LANGUAGE_DICT):
             self.assertEqual(
                 transcripts_utils.get_endonym_or_label(self.LANG_CODE),
-                self.LANG_ENTONYM
+                'Ab language entonym (cd)'
             )
 
     def test_language_in_django_lang_info(self):
         """
         If language is not found in LANGUAGE_DICT, check get_language_info and return that
-        local name if found
+        local name if found, capitalized
         """
         with override_settings(LANGUAGE_DICT={}):
             with self.mock_django_get_language_info() as mock_get_language_info:
-                self.assertEqual(
-                    transcripts_utils.get_endonym_or_label(self.LANG_CODE),
-                    mock_get_language_info.return_value['name_local']
-                )
+                mock_get_language_info.return_value = {'name_local': 'español'}
+                self.assertEqual(transcripts_utils.get_endonym_or_label(self.LANG_CODE), 'Español')
+                mock_get_language_info.assert_called_once_with('ab-cd')
+
+    def test_underscore_code_in_django_lang_info(self):
+        """
+        Codes like zh_HANS are looked up in get_language_info as zh-hans, so they get the
+        endonym rather than the English label from ALL_LANGUAGES
+        """
+        with override_settings(LANGUAGE_DICT={}):
+            self.assertEqual(transcripts_utils.get_endonym_or_label('zh_HANS'), '简体中文')
+
+    def test_capitalizes_only_the_first_letter(self):
+        """ Only the first letter changes, and scripts without case are left alone """
+        for name_local, expected in (('tiếng Việt', 'Tiếng Việt'), ('italiano', 'Italiano'), ('日本語', '日本語')):
+            with override_settings(LANGUAGE_DICT={}):
+                with self.mock_django_get_language_info() as mock_get_language_info:
+                    mock_get_language_info.return_value = {'name_local': name_local}
+                    self.assertEqual(transcripts_utils.get_endonym_or_label(self.LANG_CODE), expected)
 
     def test_language_exact_in_all_languages(self):
         """
@@ -1085,7 +1100,7 @@ class TestGetEndonymOrLabel(unittest.TestCase):
             with self.mock_django_get_language_info(side_effect=KeyError):
                 with override_settings(ALL_LANGUAGES=self.TEST_ALL_LANGUAGES):
                     label = transcripts_utils.get_endonym_or_label(self.LANG_CODE)
-        self.assertEqual(label, self.LANG_LABEL)
+        self.assertEqual(label, 'Ab-cd language english label')
 
     def test_language_generic_in_all_languages(self):
         """
@@ -1102,7 +1117,7 @@ class TestGetEndonymOrLabel(unittest.TestCase):
             with self.mock_django_get_language_info(side_effect=KeyError):
                 with override_settings(ALL_LANGUAGES=all_languages):
                     label = transcripts_utils.get_endonym_or_label(self.LANG_CODE)
-        self.assertEqual(label, self.GENERIC_LABEL)
+        self.assertEqual(label, 'Ab language english label')
 
     def test_language_not_found_anywhere(self):
         """
