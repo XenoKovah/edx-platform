@@ -740,6 +740,8 @@ class CommentSerializerTest(SerializerTestMixin, SharedModuleStoreTestCase):
             "editable_fields": ["abuse_flagged", "voted"],
             "child_count": 0,
             "can_delete": False,
+            "author_shadow_muted": False,
+            "can_shadow_mute": False,
             "last_edit": None,
             "edit_by_label": None,
             "profile_image": {
@@ -886,6 +888,8 @@ class ThreadSerializerSerializationTest(SerializerTestMixin, SharedModuleStoreTe
         expected = self.expected_thread_data({
             "author": self.author.username,
             "can_delete": False,
+            "author_shadow_muted": False,
+            "can_shadow_mute": False,
             "vote_count": 4,
             "comment_count": 6,
             "unread_comment_count": 3,
@@ -991,6 +995,8 @@ class ThreadSerializerSerializationTest(SerializerTestMixin, SharedModuleStoreTe
         expected = self.expected_thread_data({
             "author": author.username,
             "can_delete": can_delete,
+            "author_shadow_muted": False,
+            "can_shadow_mute": False,
             "vote_count": 4,
             "comment_count": 6,
             "unread_comment_count": 3,
@@ -1050,6 +1056,8 @@ class ThreadSerializerSerializationTest(SerializerTestMixin, SharedModuleStoreTe
         expected = self.expected_thread_data({
             "author": author.username,
             "can_delete": can_delete,
+            "author_shadow_muted": False,
+            "can_shadow_mute": False,
             "vote_count": 4,
             "comment_count": 6,
             "unread_comment_count": 3,

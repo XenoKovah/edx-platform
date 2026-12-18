@@ -696,6 +696,8 @@ class CreateCommentTest(
             "editable_fields": ["abuse_flagged", "anonymous", "raw_body"],
             "child_count": 0,
             "can_delete": True,
+            "author_shadow_muted": False,
+            "can_shadow_mute": False,
             "anonymous": False,
             "anonymous_to_peers": False,
             "last_edit": None,
@@ -804,6 +806,8 @@ class CreateCommentTest(
             "editable_fields": editable_fields,
             "child_count": 0,
             "can_delete": True,
+            "author_shadow_muted": False,
+            "can_shadow_mute": False,
             "anonymous": False,
             "anonymous_to_peers": False,
             "last_edit": None,
@@ -1807,6 +1811,8 @@ class UpdateCommentTest(
             "editable_fields": ["abuse_flagged", "anonymous", "raw_body"],
             "child_count": 0,
             "can_delete": True,
+            "author_shadow_muted": False,
+            "can_shadow_mute": False,
             "last_edit": None,
             "edit_by_label": None,
             "profile_image": {
@@ -2740,6 +2746,8 @@ class RetrieveThreadTest(
         assert get_thread(self.request, self.thread_id) == self.expected_thread_data(
             {
                 "can_delete": False,
+                "author_shadow_muted": False,
+                "can_shadow_mute": False,
                 "editable_fields": [
                     "abuse_flagged",
                     "copy_link",
@@ -2994,6 +3002,8 @@ class GetThreadListTest(
                     "updated_at": "2015-04-28T11:11:11Z",
                     "abuse_flagged_count": None,
                     "can_delete": False,
+                    "author_shadow_muted": False,
+                    "can_shadow_mute": False,
                 }
             ),
             self.expected_thread_data(
@@ -3028,6 +3038,8 @@ class GetThreadListTest(
                     ],
                     "abuse_flagged_count": None,
                     "can_delete": False,
+                    "author_shadow_muted": False,
+                    "can_shadow_mute": False,
                 }
             ),
         ]
@@ -3745,6 +3757,8 @@ class GetCommentListTest(
                 "child_count": 0,
                 "children": [],
                 "can_delete": False,
+                "author_shadow_muted": False,
+                "can_shadow_mute": False,
                 "anonymous": False,
                 "anonymous_to_peers": False,
                 "last_edit": None,
@@ -3779,6 +3793,8 @@ class GetCommentListTest(
                 "child_count": 0,
                 "children": [],
                 "can_delete": False,
+                "author_shadow_muted": False,
+                "can_shadow_mute": False,
                 "anonymous": True,
                 "anonymous_to_peers": False,
                 "last_edit": None,
