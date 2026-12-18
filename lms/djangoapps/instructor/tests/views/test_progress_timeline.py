@@ -6,6 +6,7 @@ import datetime as dt
 from django.test.utils import override_settings
 from django.urls import reverse
 from django.utils import timezone
+from edx_toggles.toggles.testutils import override_waffle_flag
 from pyquery import PyQuery as pq
 
 from common.djangoapps.student.tests.factories import (
@@ -18,6 +19,7 @@ from common.djangoapps.student.tests.factories import (
 from lms.djangoapps.courseware.models import StudentModule
 from lms.djangoapps.courseware.tests.factories import StudentModuleFactory
 from lms.djangoapps.courseware.tests.helpers import LoginEnrollmentTestCase
+from lms.djangoapps.instructor.toggles import LEGACY_INSTRUCTOR_DASHBOARD
 from lms.djangoapps.instructor.views.progress_timeline import course_grade_model
 from xmodule.modulestore.tests.django_utils import ModuleStoreTestCase
 from xmodule.modulestore.tests.factories import BlockFactory, CourseFactory
@@ -243,6 +245,8 @@ class CourseGradeModelTest(ProgressTimelineTestCase):
         assert model.percent([1.0, 0.0, 0.0]) == 0.5
 
 
+# The tab lives on the legacy instructor dashboard; Verawood redirects to the MFE unless this flag is on.
+@override_waffle_flag(LEGACY_INSTRUCTOR_DASHBOARD, active=True)
 @override_settings(PROFILE_MICROFRONTEND_URL='https://apps.example.com/profile/u')
 class ProgressTimelineTabTest(ProgressTimelineTestCase):
     """

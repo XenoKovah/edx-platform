@@ -4,6 +4,7 @@ Tests for the "Completion Time" tab of the instructor dashboard, and for the dat
 import json
 
 from django.urls import reverse
+from edx_toggles.toggles.testutils import override_waffle_flag
 from pyquery import PyQuery as pq
 
 from common.djangoapps.student.tests.factories import (
@@ -17,6 +18,7 @@ from lms.djangoapps.certificates.models import CertificateGenerationConfiguratio
 from lms.djangoapps.courseware.tests.factories import StudentModuleFactory
 from lms.djangoapps.courseware.tests.helpers import LoginEnrollmentTestCase
 from lms.djangoapps.instructor.tests.test_timing_feedback import TIMING_PROBLEM_XML
+from lms.djangoapps.instructor.toggles import LEGACY_INSTRUCTOR_DASHBOARD
 from xmodule.modulestore.tests.django_utils import ModuleStoreTestCase
 from xmodule.modulestore.tests.factories import BlockFactory, CourseFactory
 
@@ -222,6 +224,8 @@ class CompletionTimeReportTest(CompletionTimeTestCase):
         assert self.client.get(self.url).status_code == 403
 
 
+# The tab lives on the legacy instructor dashboard; Verawood redirects to the MFE unless this flag is on.
+@override_waffle_flag(LEGACY_INSTRUCTOR_DASHBOARD, active=True)
 class CompletionTimeTabTest(CompletionTimeTestCase):
     """
     Tests for the tab on the instructor dashboard.
