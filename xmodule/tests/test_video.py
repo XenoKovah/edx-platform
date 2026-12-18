@@ -473,7 +473,7 @@ class VideoBlockImportTestCase(TestCase):
             'youtube_id_1_0': '3_yD_cEKoCk',
             'youtube_id_1_25': '',
             'youtube_id_1_5': '',
-            'show_captions': True,
+            'show_captions': False,  # OST2: Show Transcript defaults to off
             'start_time': datetime.timedelta(seconds=0.0),
             'end_time': datetime.timedelta(seconds=0.0),
             'track': '',
@@ -538,7 +538,7 @@ class VideoBlockImportTestCase(TestCase):
             'youtube_id_1_0': 'p2Q6BrNhdh8',
             'youtube_id_1_25': '1EeWXzPdhSA',
             'youtube_id_1_5': '',
-            'show_captions': True,
+            'show_captions': False,  # OST2: Show Transcript defaults to off
             'start_time': datetime.timedelta(seconds=0.0),
             'end_time': datetime.timedelta(seconds=0.0),
             'track': '',
