@@ -1532,6 +1532,8 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
             {"key": "abuse_flagged", "value": False},
             {"key": "author_label", "value": None},
             {"key": "can_delete", "value": True},
+            {"key": "author_shadow_muted", "value": False},
+            {"key": "can_shadow_mute", "value": False},
             {"key": "close_reason", "value": None},
             {
                 "key": "comment_list_url",
