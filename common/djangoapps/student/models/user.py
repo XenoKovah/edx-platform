@@ -1993,7 +1993,15 @@ def create_course_access_role_history_on_save(sender, instance, created, **kwarg
 def create_course_access_role_history_on_delete(sender, instance, **kwargs):
     """
     Handle delete actions for CourseAccessRole objects.
+
+    OST2: skip it when the role goes because its user is being deleted. The user's history is
+    deleted by the same cascade, and a new row pointing at that user makes MySQL refuse to
+    delete the user (error 1451).
     """
+    origin = kwargs.get('origin')
+    origin_model = origin.model if isinstance(origin, models.QuerySet) else type(origin)
+    if issubclass(origin_model, User):
+        return
     current_user = crum.get_current_user()
     CourseAccessRoleHistory.objects.create(
         user=instance.user,

@@ -746,3 +746,33 @@ class CourseAccessRoleAdminActionsTest(TestCase):
 
         self.assertEqual(CourseAccessRoleHistory.objects.count(), 0)  # noqa: PT009
         self.assertIn("Successfully deleted 1 selected history entry.", self.messages[0])  # noqa: PT009
+
+    def test_deleting_the_user_deletes_its_roles_and_history(self):
+        """
+        OST2: deleting a user who holds a role must not log a "deleted" entry for that
+        user, which would block the user's own delete (MySQL error 1451).
+        """
+        CourseAccessRole.objects.create(
+            user=self.user, org=self.org, course_id=self.course_key, role="staff"
+        )
+        user_id = self.user.pk
+
+        self.user.delete()
+
+        self.assertFalse(CourseAccessRole.objects.filter(user_id=user_id).exists())  # noqa: PT009
+        self.assertFalse(CourseAccessRoleHistory.objects.filter(user_id=user_id).exists())  # noqa: PT009
+
+    def test_deleting_a_role_still_logs_history(self):
+        """
+        Removing a role on its own still logs the "deleted" entry.
+        """
+        role = CourseAccessRole.objects.create(
+            user=self.user, org=self.org, course_id=self.course_key, role="staff"
+        )
+
+        role.delete()
+
+        self.assertEqual(  # noqa: PT009
+            list(CourseAccessRoleHistory.objects.values_list("action_type", flat=True).order_by("id")),
+            ["created", "deleted"],
+        )
