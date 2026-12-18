@@ -21,8 +21,30 @@ from xmodule.modulestore.tests.factories import (  # lint-amnesty, pylint: disab
 
 from ..utils import format_social_link, validate_social_link
 
+# Upstream's platform list. OST2 replaces it in lms/envs/common.py (no facebook; X keeps the
+# "twitter" key so stored links still match), and the code reads whichever list is configured,
+# so the upstream tests run against upstream's list.
+UPSTREAM_SOCIAL_PLATFORMS = {
+    'facebook': {
+        'display_name': 'Facebook',
+        'url_stub': 'facebook.com/',
+        'example': 'https://www.facebook.com/username'
+    },
+    'x': {
+        'display_name': 'X',
+        'url_stub': 'x.com/',
+        'example': 'https://www.x.com/username'
+    },
+    'linkedin': {
+        'display_name': 'LinkedIn',
+        'url_stub': 'linkedin.com/in/',
+        'example': 'www.linkedin.com/in/username'
+    }
+}
+
 
 @ddt.ddt
+@override_settings(SOCIAL_PLATFORMS=UPSTREAM_SOCIAL_PLATFORMS)
 class UserAccountSettingsTest(TestCase):
     """Unit tests for setting Social Media Links."""
 
@@ -48,7 +70,8 @@ class UserAccountSettingsTest(TestCase):
         ('x', 'https://www.x.com/edX/', 'https://www.x.com/edX', True),
         ('x', 'https://www.x.com/edX/123s', None, False),
         ('x', 'x.com/edX', 'https://www.x.com/edX', True),
-        ('x', 'x.com/edX?foo=bar', 'https://www.x.com/edX?foo=bar', True),
+        # OST2 parses the link as a URL and keeps only host and path, so the query string goes.
+        ('x', 'x.com/edX?foo=bar', 'https://www.x.com/edX', True),
         ('x', 'x.com/test.user', 'https://www.x.com/test.user', True),
         ('linkedin', 'www.linkedin.com/harryrein', None, False),
         ('linkedin', 'www.linkedin.com/in/harryrein-1234', 'https://www.linkedin.com/in/harryrein-1234', True),
@@ -63,6 +86,38 @@ class UserAccountSettingsTest(TestCase):
         Verify that social links are correctly validated and formatted.
         """
         assert is_valid_expected == self.validate_social_link(platform_name, link_input)
+
+        assert formatted_link_expected == format_social_link(platform_name, link_input)
+
+
+@ddt.ddt
+class OST2SocialPlatformsTest(TestCase):
+    """OST2's own platform list: alternate hosts, hosts without www., and free-form URLs."""
+
+    @ddt.data(
+        ('twitter', 'https://twitter.com/edX', 'https://x.com/edX', True),
+        ('twitter', 'x.com/edX/', 'https://x.com/edX', True),
+        ('twitter', 'edX', 'https://x.com/edX', True),
+        ('github', 'https://github.com/edX', 'https://github.com/edX', True),
+        ('github', 'https://gitlab.com/edX/proj', None, False),
+        ('mastodon', 'https://infosec.exchange/@edX', 'https://infosec.exchange/@edX', True),
+        ('mastodon', 'javascript:alert(1)', None, False),
+        ('blog', 'java\tscript:alert(1)', None, False),
+        ('blog', 'example.com/me', None, False),
+        ('blog', '', '', True),
+    )
+    @ddt.unpack
+    @skip_unless_lms
+    def test_social_link_input(self, platform_name, link_input, formatted_link_expected, is_valid_expected):
+        """
+        Verify that social links are correctly validated and formatted.
+        """
+        try:
+            validate_social_link(platform_name, link_input)
+            is_valid = True
+        except ValueError:
+            is_valid = False
+        assert is_valid_expected == is_valid
 
         assert formatted_link_expected == format_social_link(platform_name, link_input)
 

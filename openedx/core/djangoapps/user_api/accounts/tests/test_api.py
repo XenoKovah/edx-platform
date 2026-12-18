@@ -18,6 +18,7 @@ from django.db import DatabaseError, IntegrityError
 from django.http import HttpResponse
 from django.test import TestCase
 from django.test.client import RequestFactory
+from django.test.utils import override_settings
 from django.urls import reverse
 
 from common.djangoapps.student.models import (
@@ -44,6 +45,7 @@ from openedx.core.djangoapps.user_api.accounts.tests.retirement_helpers import (
     fake_requested_retirement,
     setup_retirement_states,  # noqa: F401
 )
+from openedx.core.djangoapps.user_api.accounts.tests.test_utils import UPSTREAM_SOCIAL_PLATFORMS
 from openedx.core.djangoapps.user_api.errors import (
     AccountUpdateError,
     AccountValidationError,
@@ -86,6 +88,7 @@ class CreateAccountMixin:  # lint-amnesty, pylint: disable=missing-class-docstri
 @ddt.ddt
 @patch('common.djangoapps.student.views.management.render_to_response',
        Mock(side_effect=mock_render_to_response, autospec=True))  # lint-amnesty, pylint: disable=line-too-long
+@override_settings(SOCIAL_PLATFORMS=UPSTREAM_SOCIAL_PLATFORMS)
 class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAccountMixin, RetirementTestCase):
     """
     These tests specifically cover the parts of the API methods that are not covered by test_views.py.
