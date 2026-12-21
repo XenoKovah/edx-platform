@@ -70,6 +70,7 @@
     "jquery-migrate": "^1",
     "jquery.scrollto": "^2",
     "js-cookie": "^3",
+    "mathjax": "2.7.5",
     "moment": "^2",
     "moment-timezone": "^0.5",
     "node-gyp": "^11",

@@ -136,8 +136,8 @@
             'lang_edx': 'js/src/lang_edx',
             'jquery_extend_patch': 'js/src/jquery_extend_patch',
 
-            // externally hosted files
-            mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.5/MathJax.js?config=TeX-MML-AM_SVG&delayStartupUntil=configured', // eslint-disable-line max-len
+            // MathJax is served from our own static files (OST2); youtube is external
+            mathjax: '/static/common/js/vendor/mathjax/MathJax.js?config=TeX-MML-AM_SVG&delayStartupUntil=configured', // eslint-disable-line max-len
             'youtube': [
                 // youtube URL does not end in '.js'. We add '?noext' to the path so
                 // that require.js adds the '.js' to the query component of the URL,
