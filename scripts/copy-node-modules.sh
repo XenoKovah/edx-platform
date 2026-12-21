@@ -114,18 +114,18 @@ if grep -q "googleapis" "$bootstrap_fonts"; then
     exit 1
 fi
 
-# OST2: the prebuilt legacy Paragon CSS, which some LMS pages link (instructor dashboard,
-# wiki, track selection, password reset) and collectstatic serves from node_modules/@edx,
-# @imports Open Sans from Google Fonts as well.
-for paragon_css in "$node_modules/@edx/paragon/static/paragon.min.css" "$node_modules/@edx/paragon/themeable/paragon.min.css"; do
-    [[ -f "$paragon_css" ]] || continue
-    log "Removing the Google Fonts @import from $paragon_css..."
-    log_and_run sed -i -E 's#@import url\(https://fonts\.googleapis\.com/[^)]*\);?##g' "$paragon_css"
-    if grep -q "googleapis" "$paragon_css"; then
-        echo "ERROR: $paragon_css still references googleapis; update copy-node-modules.sh" >&2
+# OST2: prebuilt CSS from legacy packages @imports Open Sans from Google Fonts as well:
+# @edx/paragon's paragon.min.css (instructor dashboard, wiki, track selection, password reset)
+# and studio-frontend's bundles, copied to common/css/vendor above (the Studio unit iframe,
+# container_chromeless.html, loads two of them). collectstatic also serves node_modules/@edx.
+while read -r -d $'\0' legacy_css ; do
+    log "Removing the Google Fonts @import from $legacy_css..."
+    log_and_run sed -i -E 's#@import url\(https://fonts\.googleapis\.com/[^)]*\);?##g' "$legacy_css"
+    if grep -q "fonts\.googleapis\.com" "$legacy_css"; then
+        echo "ERROR: $legacy_css still references fonts.googleapis.com; update copy-node-modules.sh" >&2
         exit 1
     fi
-done
+done < <(grep -rlZF "fonts.googleapis.com" --include='*.css' "$node_modules/@edx/paragon" "$node_modules/@edx/studio-frontend" "$vendor_css" 2>/dev/null || true)
 
 log "-------------------------------------------------------------------------------"
 log " Done copying required assets from node_modules."
