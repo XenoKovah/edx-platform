@@ -114,6 +114,19 @@ if grep -q "googleapis" "$bootstrap_fonts"; then
     exit 1
 fi
 
+# OST2: the prebuilt legacy Paragon CSS, which some LMS pages link (instructor dashboard,
+# wiki, track selection, password reset) and collectstatic serves from node_modules/@edx,
+# @imports Open Sans from Google Fonts as well.
+for paragon_css in "$node_modules/@edx/paragon/static/paragon.min.css" "$node_modules/@edx/paragon/themeable/paragon.min.css"; do
+    [[ -f "$paragon_css" ]] || continue
+    log "Removing the Google Fonts @import from $paragon_css..."
+    log_and_run sed -i -E 's#@import url\(https://fonts\.googleapis\.com/[^)]*\);?##g' "$paragon_css"
+    if grep -q "googleapis" "$paragon_css"; then
+        echo "ERROR: $paragon_css still references googleapis; update copy-node-modules.sh" >&2
+        exit 1
+    fi
+done
+
 log "-------------------------------------------------------------------------------"
 log " Done copying required assets from node_modules."
 log "====================================================================================="
