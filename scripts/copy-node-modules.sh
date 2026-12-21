@@ -85,6 +85,35 @@ else
     log_and_run cp --force "$node_modules/squirejs/src/Squire.js" "$vendor_js" || true  # that's "tolerate if these files don't exist."
 fi
 
+# OST2: serve MathJax from our own static files instead of a CDN. The templates
+# load /static/common/js/vendor/mathjax/MathJax.js (the LMS and Studio hosts both
+# serve /static/common/). Copy the combined configs, extensions, input/output jax
+# and localization, with the TeX fonts only.
+log "Copying MathJax into vendor directory..."
+log_and_run rm -rf "$vendor_js/mathjax"
+log_and_run mkdir -p "$vendor_js/mathjax/fonts/HTML-CSS"
+log_and_run cp -r \
+    "$node_modules/mathjax/MathJax.js" \
+    "$node_modules/mathjax/LICENSE" \
+    "$node_modules/mathjax/config" \
+    "$node_modules/mathjax/extensions" \
+    "$node_modules/mathjax/jax" \
+    "$node_modules/mathjax/localization" \
+    "$vendor_js/mathjax/"
+log_and_run cp -r "$node_modules/mathjax/fonts/HTML-CSS/TeX" "$vendor_js/mathjax/fonts/HTML-CSS/"
+log_and_run find "$vendor_js/mathjax/jax/output" -mindepth 3 -maxdepth 3 -path '*/fonts/*' ! -name TeX -exec rm -rf {} +
+
+# OST2: the edX Bootstrap theme @imports Open Sans from Google Fonts, which put a
+# request to Google on every page using the compiled CSS. Drop that @import before
+# the Sass is compiled. Running this twice is harmless (Tutor runs postinstall twice).
+bootstrap_fonts="$node_modules/@edx/edx-bootstrap/sass/_fonts.scss"
+log "Removing the Google Fonts @import from $bootstrap_fonts..."
+log_and_run sed -i '/fonts\.googleapis\.com/d' "$bootstrap_fonts"
+if grep -q "googleapis" "$bootstrap_fonts"; then
+    echo "ERROR: $bootstrap_fonts still references googleapis; update copy-node-modules.sh" >&2
+    exit 1
+fi
+
 log "-------------------------------------------------------------------------------"
 log " Done copying required assets from node_modules."
 log "====================================================================================="

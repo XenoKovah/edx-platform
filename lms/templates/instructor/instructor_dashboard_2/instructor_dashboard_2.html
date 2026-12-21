@@ -81,12 +81,7 @@ from openedx.core.djangolib.js_utils import (
     % endif
   % endfor
 
-   <script>
-	var beamer_config = {
-		product_id : "${settings.BEAMER_PRODUCT_ID | n, js_escaped_string}",
-	};
-</script>
-<script type="text/javascript" src="https://app.getbeamer.com/js/beamer-embed.js" defer="defer"></script>
+## OST2: no Beamer (app.getbeamer.com) announcement widget.
 </%block>
 
 ## Include Underscore templates
